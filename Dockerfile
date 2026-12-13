@@ -5,18 +5,19 @@ RUN go mod download
 COPY . .
 # Собираем утилиту управления
 RUN go build -o owpengram-ctl ./cmd/owpengram-ctl
-# На всякий случай собираем сам сервер
-RUN go build -o telesrv ./cmd/telesrv
+# Собираем сам сервер и кладем его в bin/owpengram-server
+RUN go build -o bin/owpengram-server ./cmd/telesrv
 
 FROM alpine:latest
 WORKDIR /app
-# Копируем собранные бинарники
+# Копируем бинарники
 COPY --from=builder /app/owpengram-ctl .
-COPY --from=builder /app/telesrv .
+COPY --from=builder /app/bin/owpengram-server ./bin/
 
-# Копируем .env.example И как .env.example, И как .env
+# Копируем .env.example и создаем .env
 COPY .env.example .
 COPY .env.example .env
 
 EXPOSE 2398 2600
+# Запускаем через owpengram-ctl
 ENTRYPOINT ["./owpengram-ctl"]
