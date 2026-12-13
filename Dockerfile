@@ -1,27 +1,10 @@
-FROM golang:1.25-alpine AS builder
+FROM golang:1.25-alpine
 WORKDIR /app
-COPY go.mod go.sum ./
-RUN go mod download
 COPY . .
-
-# Собираем утилиту управления
+# Собираем управляющую утилиту
 RUN go build -o owpengram-ctl ./cmd/owpengram-ctl
-# Собираем сам сервер
-RUN go build -o owpengram-server ./cmd/telesrv
-# Собираем админ-панель по правильному пути
-RUN go build -o owpengram-admin-panel ./cmd/telesrv-admin
-
-FROM alpine:latest
-WORKDIR /app
-
-# Копируем все три бинарника
-COPY --from=builder /app/owpengram-ctl .
-COPY --from=builder /app/owpengram-server .
-COPY --from=builder /app/owpengram-admin-panel .
-
-# Копируем .env.example и создаем .env
-COPY .env.example .
-COPY .env.example .env
+# Создаем .env
+RUN cp .env.example .env
 
 EXPOSE 2398 2600
 ENTRYPOINT ["./owpengram-ctl"]
